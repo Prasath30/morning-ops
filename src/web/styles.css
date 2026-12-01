@@ -1461,3 +1461,5 @@ th,
 .table-scroll {
   position: relative;
 }
+
+.quality { scroll-margin-top: 24px; }

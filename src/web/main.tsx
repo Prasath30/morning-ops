@@ -222,8 +222,26 @@ function App() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
-  const [quality, setQuality] = useState(false);
+  const [quality, setQuality] = useState(location.hash === "#quality");
+  const [qualityNavigation, setQualityNavigation] = useState(
+    location.hash === "#quality",
+  );
   const [metric, setMetric] = useState<"errors" | "latency">("errors");
+  // Wait for the expanded content (and any pending fetch) before scrolling.
+  // Scrolling inside the click handler targets the collapsed document height.
+  useEffect(() => {
+    if (!qualityNavigation || !quality || !data || loading || error) return;
+    const section = document.getElementById("quality");
+    if (!section) return;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + "#quality",
+    );
+    setQualityNavigation(false);
+  }, [qualityNavigation, quality, data, loading, error]);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -320,17 +338,24 @@ function App() {
           <ChevronDown size={15} />
         </div>
         <div className="nav-caption">WORKSPACE</div>
-        <a className="nav-item active" href="#overview">
+        <a
+          className={`nav-item ${!quality ? "active" : ""}`}
+          href="#overview"
+          onClick={() => {
+            setQuality(false);
+            setQualityNavigation(false);
+          }}
+        >
           <LayoutDashboard size={18} />
           Overview<span>8</span>
         </a>
         <button
-          className="nav-item"
+          className={`nav-item ${quality ? "active" : ""}`}
+          aria-controls="quality"
+          aria-expanded={quality}
           onClick={() => {
             setQuality(true);
-            document
-              .getElementById("quality")
-              ?.scrollIntoView({ behavior: "smooth" });
+            setQualityNavigation(true);
           }}
         >
           <Database size={18} />
@@ -795,11 +820,17 @@ function App() {
                     <span>pp = percentage points · * partial spend</span>
                   </div>
                 </section>
-                <section className="quality" id="quality">
+                <section
+                  className="quality"
+                  id="quality"
+                  tabIndex={-1}
+                  aria-label="Data quality"
+                >
                   <button
                     className="quality-toggle"
                     onClick={() => setQuality(!quality)}
                     aria-expanded={quality}
+                    aria-controls="quality-details"
                   >
                     <span className="quality-icon">
                       <Database size={18} />
@@ -825,7 +856,7 @@ function App() {
                     />
                   </button>
                   {quality && (
-                    <div className="quality-details">
+                    <div className="quality-details" id="quality-details">
                       <p className="quality-explainer">
                         Daily identity: date + normalized service + region.
                         Exact duplicates count once; conflicting groups are
