@@ -1457,3 +1457,7 @@ th,
     width: 100%;
   }
 }
+/* Contain the visually hidden table heading inside its horizontal scroller. */
+.table-scroll {
+  position: relative;
+}
